@@ -18,10 +18,11 @@ function buildHandle(username: string, email?: string): string {
 }
 
 export async function GET(request: Request) {
+    const { searchParams } = new URL(request.url);
+    const rawQuery = searchParams.get("q") ?? "";
+    const query = rawQuery.trim();
+
     try {
-        const { searchParams } = new URL(request.url);
-        const rawQuery = searchParams.get("q") ?? "";
-        const query = rawQuery.trim();
 
         if (!query) {
             return NextResponse.json({

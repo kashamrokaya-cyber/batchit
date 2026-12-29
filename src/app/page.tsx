@@ -1,4 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
+
+export const metadata: Metadata = {
+    title: "Common — Your Neighborhood Board",
+    description:
+        "Share what you're making with the people nearby. Post updates, connect with mutual friends, chat with voice messages, and call in real time.",
+    alternates: {
+        canonical: "/",
+    },
+};
 
 const FEATURES = [
     {
