@@ -65,6 +65,7 @@ console.log(isPasswordCorrect)
         const response = NextResponse.json({
             status: 200,
             message: "Login successfully",
+            token,
             user: {
                 id: user._id,
                 username: user.username,

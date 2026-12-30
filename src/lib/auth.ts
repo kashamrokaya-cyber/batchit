@@ -1,23 +1,26 @@
 import { jwtVerify } from "jose";
-import { cookies } from "next/headers";
-
-
+import { cookies, headers } from "next/headers";
 
 export async function getLoggedUser() {
-
     try {
+        const headerStore = await headers();
+        const authHeader = headerStore.get("authorization");
+        let token = "";
 
-        const cookieStore = await cookies()
-        const token = cookieStore.get("token")?.value;
-        console.log("forrm auth", token)
+        if (authHeader && authHeader.toLowerCase().startsWith("bearer ")) {
+            token = authHeader.slice(7).trim();
+        }
 
+        if (!token) {
+            const cookieStore = await cookies();
+            token = cookieStore.get("token")?.value ?? "";
+        }
 
         if (!token) {
             return null;
         }
 
         const secret = process.env.JWT_SECRET;
-// console.log("Secret ",secret)
         if (!secret) {
             throw new Error("JWT_SECRET is missing");
         }
@@ -26,14 +29,13 @@ export async function getLoggedUser() {
             token,
             new TextEncoder().encode(secret)
         );
-        // console.log("paylodd", payload)
 
         if (typeof payload.userId !== "string") {
             return null;
         }
 
         return payload;
-    } catch (error) {
-        return null
+    } catch {
+        return null;
     }
 }
