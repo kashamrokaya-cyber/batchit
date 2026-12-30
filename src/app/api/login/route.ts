@@ -74,12 +74,14 @@ console.log(isPasswordCorrect)
 
         //store token HTTP-only cookie
 
+        const oneDaySeconds = 60 * 60 * 24;
         response.cookies.set("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             path: "/",
-            maxAge: 60 * 60 * 24,
+            maxAge: oneDaySeconds,
+            expires: new Date(Date.now() + oneDaySeconds * 1000),
         });
 
         return(response)
