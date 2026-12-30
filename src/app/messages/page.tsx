@@ -1412,7 +1412,7 @@ export default function MessagesPage() {
 
                 {/* Messages Main Container */}
                 <section className="min-w-0 space-y-3 md:space-y-5">
-                    <div className="flex items-center justify-between gap-3 px-0.5 md:flex-wrap md:gap-4">
+                    {/* <div className="flex items-center justify-between gap-3 px-0.5 md:flex-wrap md:gap-4">
                         <div>
                             <h1 className="font-serif text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">
                                 Messages
@@ -1436,7 +1436,7 @@ export default function MessagesPage() {
                             </svg>
                             <span>New</span>
                         </button>
-                    </div>
+                    </div> */}
 
                     <div
                         className={`grid h-[calc(100dvh-230px)] min-h-[460px] grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-3xl border shadow-[0_2px_16px_rgba(48,29,21,0.04)] md:h-auto md:min-h-[560px] md:grid-rows-none md:grid-cols-[290px_minmax(0,1fr)] ${cardClass}`}
