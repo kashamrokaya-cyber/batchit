@@ -374,38 +374,93 @@ export default function GroupCallModal({
         const currentStream = localStreamRef.current;
         if (!currentStream) return;
 
-        const nextFacing = cameraFacing === "user" ? "environment" : "user";
+        const prevFacing = cameraFacing;
+        const nextFacing = prevFacing === "user" ? "environment" : "user";
+        const oldVideoTrack = currentStream.getVideoTracks()[0];
+        const oldDeviceId = oldVideoTrack?.getSettings?.().deviceId;
+
         setIsSwitchingCamera(true);
         try {
-            const newStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: nextFacing } },
-                audio: false,
-            });
-            const newVideoTrack = newStream.getVideoTracks()[0];
-            if (!newVideoTrack) return;
+            // Mobile browsers require stopping the active camera track BEFORE opening the other lens
+            if (oldVideoTrack) {
+                currentStream.removeTrack(oldVideoTrack);
+                oldVideoTrack.stop();
+            }
 
-            const oldVideoTrack = currentStream.getVideoTracks()[0];
+            await new Promise((resolve) => setTimeout(resolve, 100));
+
+            let newStream: MediaStream | null = null;
+            try {
+                newStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { exact: nextFacing } },
+                    audio: false,
+                });
+            } catch {
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter((d) => d.kind === "videoinput");
+                const altDevice = videoInputs.find((d) => d.deviceId && d.deviceId !== oldDeviceId);
+                if (altDevice) {
+                    newStream = await navigator.mediaDevices.getUserMedia({
+                        video: { deviceId: { exact: altDevice.deviceId } },
+                        audio: false,
+                    });
+                } else {
+                    newStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: nextFacing },
+                        audio: false,
+                    });
+                }
+            }
+
+            const newVideoTrack = newStream?.getVideoTracks()[0];
+            if (!newVideoTrack) {
+                throw new Error("No video track returned");
+            }
+
             newVideoTrack.enabled = !isCameraOff;
+            currentStream.addTrack(newVideoTrack);
 
             for (const pc of peerConnectionsRef.current.values()) {
-                const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+                const sender = pc
+                    .getSenders()
+                    .find((s) => s.track?.kind === "video" || s.track === null);
                 if (sender) {
                     await sender.replaceTrack(newVideoTrack);
                 }
             }
 
-            if (oldVideoTrack) {
-                currentStream.removeTrack(oldVideoTrack);
-                oldVideoTrack.stop();
-            }
-            currentStream.addTrack(newVideoTrack);
-
             if (localVideoRef.current) {
+                localVideoRef.current.srcObject = null;
                 localVideoRef.current.srcObject = currentStream;
                 void localVideoRef.current.play().catch(() => {});
             }
             setCameraFacing(nextFacing);
         } catch {
+            try {
+                const fallbackStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: prevFacing },
+                    audio: false,
+                });
+                const fallbackTrack = fallbackStream.getVideoTracks()[0];
+                if (fallbackTrack) {
+                    fallbackTrack.enabled = !isCameraOff;
+                    currentStream.addTrack(fallbackTrack);
+                    for (const pc of peerConnectionsRef.current.values()) {
+                        const sender = pc
+                            .getSenders()
+                            .find((s) => s.track?.kind === "video" || s.track === null);
+                        if (sender) {
+                            await sender.replaceTrack(fallbackTrack);
+                        }
+                    }
+                    if (localVideoRef.current) {
+                        localVideoRef.current.srcObject = currentStream;
+                        void localVideoRef.current.play().catch(() => {});
+                    }
+                }
+            } catch {
+                // Ignore restore error
+            }
             toast.error("Could not switch camera on this device.");
         } finally {
             setIsSwitchingCamera(false);

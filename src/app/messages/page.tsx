@@ -959,39 +959,91 @@ export default function MessagesPage() {
         const currentStream = localStreamRef.current;
         if (!currentStream) return;
 
-        const nextFacing = cameraFacing === "user" ? "environment" : "user";
+        const prevFacing = cameraFacing;
+        const nextFacing = prevFacing === "user" ? "environment" : "user";
+        const oldVideoTrack = currentStream.getVideoTracks()[0];
+        const oldDeviceId = oldVideoTrack?.getSettings?.().deviceId;
+
         setIsSwitchingCamera(true);
         try {
-            const newStream = await navigator.mediaDevices.getUserMedia({
-                video: { facingMode: { ideal: nextFacing } },
-                audio: false,
-            });
-            const newVideoTrack = newStream.getVideoTracks()[0];
-            if (!newVideoTrack) return;
-
-            const oldVideoTrack = currentStream.getVideoTracks()[0];
-            newVideoTrack.enabled = !isCameraOff;
-
-            // Replace the track on the active WebRTC peer connection seamlessly
-            const sender = peerConnRef.current
-                ?.getSenders()
-                .find((s) => s.track?.kind === "video");
-            if (sender) {
-                await sender.replaceTrack(newVideoTrack);
-            }
-
+            // Mobile browsers require stopping the active camera track BEFORE opening the other lens
             if (oldVideoTrack) {
                 currentStream.removeTrack(oldVideoTrack);
                 oldVideoTrack.stop();
             }
+
+            await new Promise((resolve) => setTimeout(resolve, 100));
+
+            let newStream: MediaStream | null = null;
+            try {
+                newStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { exact: nextFacing } },
+                    audio: false,
+                });
+            } catch {
+                // Fallback: pick another videoinput device by deviceId (helps on some Android phones)
+                const devices = await navigator.mediaDevices.enumerateDevices();
+                const videoInputs = devices.filter((d) => d.kind === "videoinput");
+                const altDevice = videoInputs.find((d) => d.deviceId && d.deviceId !== oldDeviceId);
+                if (altDevice) {
+                    newStream = await navigator.mediaDevices.getUserMedia({
+                        video: { deviceId: { exact: altDevice.deviceId } },
+                        audio: false,
+                    });
+                } else {
+                    newStream = await navigator.mediaDevices.getUserMedia({
+                        video: { facingMode: nextFacing },
+                        audio: false,
+                    });
+                }
+            }
+
+            const newVideoTrack = newStream?.getVideoTracks()[0];
+            if (!newVideoTrack) {
+                throw new Error("No video track returned");
+            }
+
+            newVideoTrack.enabled = !isCameraOff;
             currentStream.addTrack(newVideoTrack);
 
+            const sender = peerConnRef.current
+                ?.getSenders()
+                .find((s) => s.track?.kind === "video" || s.track === null);
+            if (sender) {
+                await sender.replaceTrack(newVideoTrack);
+            }
+
             if (localVideoRef.current) {
+                localVideoRef.current.srcObject = null;
                 localVideoRef.current.srcObject = currentStream;
                 void localVideoRef.current.play().catch(() => {});
             }
             setCameraFacing(nextFacing);
         } catch {
+            // Attempt to restore previous camera so the call doesn't go blank
+            try {
+                const fallbackStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: prevFacing },
+                    audio: false,
+                });
+                const fallbackTrack = fallbackStream.getVideoTracks()[0];
+                if (fallbackTrack) {
+                    fallbackTrack.enabled = !isCameraOff;
+                    currentStream.addTrack(fallbackTrack);
+                    const sender = peerConnRef.current
+                        ?.getSenders()
+                        .find((s) => s.track?.kind === "video" || s.track === null);
+                    if (sender) {
+                        await sender.replaceTrack(fallbackTrack);
+                    }
+                    if (localVideoRef.current) {
+                        localVideoRef.current.srcObject = currentStream;
+                        void localVideoRef.current.play().catch(() => {});
+                    }
+                }
+            } catch {
+                // Ignore restore error
+            }
             toast.error("Could not switch camera on this device.");
         } finally {
             setIsSwitchingCamera(false);
