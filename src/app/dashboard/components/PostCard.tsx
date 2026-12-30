@@ -402,9 +402,9 @@ export default function PostCard({
     return (
         <article
             id={`post-${post._id}`}
-            className={`scroll-mt-[92px] rounded-2xl border p-6 shadow-[0_2px_12px_rgba(48,29,21,0.03)] transition-shadow duration-500 ${cardClass}`}
+            className={`scroll-mt-[92px] rounded-xl border p-2 shadow-[0_2px_12px_rgba(48,29,21,0.03)] transition-shadow duration-500 ${cardClass}`}
         >
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
                     {authorHref ? (
                         <Link href={authorHref} className="shrink-0">
