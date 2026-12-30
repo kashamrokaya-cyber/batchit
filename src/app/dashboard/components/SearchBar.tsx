@@ -262,7 +262,7 @@ export default function SearchBar({
                                 <span className={`text-[11px] font-semibold ${mutedText}`}>
                                     Matching users &amp; titles
                                 </span>
-                                <span className={`text-[11px] ${mutedText}`}>On Common</span>
+                                <span className={`text-[11px] ${mutedText}`}>On Batchit</span>
                             </div>
 
                             {isSearching ? (

@@ -169,7 +169,7 @@ export default function BrowserNotifier() {
 
                     const body = msg.text || (msg.audioUrl ? "Sent a voice message" : "New message");
                     showBrowserNotification(
-                        "New message on Common",
+                        "New message on Batchit",
                         body,
                         "/messages",
                         `msg-${msg._id}`
@@ -209,7 +209,7 @@ export default function BrowserNotifier() {
                     const kind = payload.callType === "video" ? "video" : "voice";
                     showBrowserNotification(
                         `Incoming ${kind} call`,
-                        `${caller} is calling you on Common`,
+                        `${caller} is calling you on Batchit`,
                         "/messages",
                         `call-${payload.from || "incoming"}`
                     );

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-    title: "Common — Your Neighborhood Board",
+    title: "Batchit — Your Neighborhood Board",
     description:
         "Share what you're making with the people nearby. Post updates, connect with mutual friends, chat with voice messages, and call in real time.",
     alternates: {
@@ -43,7 +43,7 @@ export default function HomePage() {
                             </svg>
                         </div>
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
-                            Common
+                            Batchit
                         </span>
                     </Link>
 
@@ -75,7 +75,7 @@ export default function HomePage() {
                             Share what you&apos;re making with the people nearby.
                         </h1>
                         <p className="mt-5 max-w-[520px] text-[16px] leading-relaxed text-[#7b665e]">
-                            Common is a calm, friendly space to post updates, connect
+                            Batchit is a calm, friendly space to post updates, connect
                             with mutual friends, and stay in the loop with your
                             neighborhood.
                         </p>
@@ -126,7 +126,7 @@ export default function HomePage() {
             {/* Footer */}
             <footer className="border-t border-[#f0e3dc] bg-white py-6">
                 <div className="mx-auto flex max-w-[1200px] items-center justify-between px-5 text-xs text-[#7b665e] sm:px-7">
-                    <span>Common — Neighborhood community</span>
+                    <span>Batchit — Neighborhood community</span>
                     <div className="flex items-center gap-4">
                         <Link href="/login" className="hover:text-[#8f2d14]">
                             Sign in

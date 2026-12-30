@@ -262,7 +262,7 @@ export default function NewPostPage() {
                             </svg>
                         </div>
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
-                            Common
+                            Batchit
                         </span>
                     </Link>
 

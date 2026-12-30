@@ -220,7 +220,7 @@ export default function AccountSettingsPage() {
                             </svg>
                         </div>
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
-                            Common
+                            Batchit
                         </span>
                     </Link>
 
@@ -317,7 +317,7 @@ export default function AccountSettingsPage() {
                                     Delete or deactivate account
                                 </h2>
                                 <p className={`mt-1 text-sm ${mutedText}`}>
-                                    Choose whether to take a temporary break or permanently remove your Common account.
+                                    Choose whether to take a temporary break or permanently remove your Batchit account.
                                 </p>
                             </div>
                         </div>

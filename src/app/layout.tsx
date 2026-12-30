@@ -20,13 +20,13 @@ const siteUrl =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Common — Your Neighborhood Board",
-    template: "%s | Common",
+    default: "Batchit — Your Neighborhood Board",
+    template: "%s | Batchit",
   },
   description:
-    "Common is a calm, friendly neighborhood social board to share posts and short videos, connect with mutual friends, send voice messages, and start real-time voice or video calls.",
+    "Batchit is a calm, friendly neighborhood social board to share posts and short videos, connect with mutual friends, send voice messages, and start real-time voice or video calls.",
   keywords: [
-    "Common",
+    "Batchit",
     "neighborhood board",
     "community social network",
     "local friends",
@@ -35,20 +35,20 @@ export const metadata: Metadata = {
     "video calls",
     "voice messages",
   ],
-  applicationName: "Common",
+  applicationName: "Batchit",
   openGraph: {
     type: "website",
     locale: "en_US",
-    siteName: "Common",
-    title: "Common — Your Neighborhood Board",
+    siteName: "Batchit",
+    title: "Batchit — Your Neighborhood Board",
     description:
-      "Share updates, connect with mutual friends, and stay in the loop with your neighborhood on Common.",
+      "Share updates, connect with mutual friends, and stay in the loop with your neighborhood on Batchit.",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Common — Your Neighborhood Board",
+    title: "Batchit — Your Neighborhood Board",
     description:
-      "Share updates, connect with mutual friends, and stay in the loop with your neighborhood on Common.",
+      "Share updates, connect with mutual friends, and stay in the loop with your neighborhood on Batchit.",
   },
   robots: {
     index: true,

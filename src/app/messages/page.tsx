@@ -1374,7 +1374,7 @@ export default function MessagesPage() {
                             </svg>
                         </div>
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
-                            Common
+                            Batchit
                         </span>
                     </Link>
 
@@ -2465,18 +2465,20 @@ export default function MessagesPage() {
                     }`}
                 >
                     <div
-                        className={`flex flex-col overflow-hidden border shadow-2xl ${cardClass} ${
-                            isCallFullscreen
-                                ? "h-[100dvh] w-screen max-w-none rounded-none border-0"
-                                : "w-full max-w-lg rounded-3xl"
+                        className={`relative flex flex-col overflow-hidden shadow-2xl ${
+                            callState.callType === "video"
+                                ? isCallFullscreen
+                                    ? "h-[100dvh] w-screen max-w-none rounded-none border-0 bg-black"
+                                    : "h-[540px] w-full max-w-lg rounded-3xl border border-white/15 bg-black"
+                                : `border ${cardClass} ${
+                                      isCallFullscreen
+                                          ? "h-[100dvh] w-screen max-w-none rounded-none border-0"
+                                          : "w-full max-w-lg rounded-3xl"
+                                  }`
                         }`}
                     >
                         {callState.callType === "video" ? (
-                            <div
-                                className={`relative w-full bg-[#1a1412] ${
-                                    isCallFullscreen ? "flex-1 min-h-0" : "h-[320px]"
-                                }`}
-                            >
+                            <div className="relative h-full w-full flex-1 bg-[#1a1412]">
                                 <video
                                     ref={remoteVideoRef}
                                     autoPlay
@@ -2488,7 +2490,7 @@ export default function MessagesPage() {
                                     autoPlay
                                     playsInline
                                     muted
-                                    className={`absolute bottom-3 right-3 h-24 w-32 rounded-xl border border-white/30 bg-black object-cover ${
+                                    className={`absolute left-3 top-3 h-28 w-24 rounded-2xl border border-white/30 bg-black object-cover shadow-lg sm:h-24 sm:w-32 ${
                                         cameraFacing === "user" ? "scale-x-[-1]" : ""
                                     }`}
                                 />
@@ -2497,7 +2499,7 @@ export default function MessagesPage() {
                                     onClick={() => setIsCallFullscreen((prev) => !prev)}
                                     aria-label={isCallFullscreen ? "Exit full screen" : "Full screen"}
                                     title={isCallFullscreen ? "Exit full screen" : "Full screen"}
-                                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/75 cursor-pointer"
+                                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white backdrop-blur-sm transition-colors hover:bg-black/75 cursor-pointer"
                                 >
                                     {isCallFullscreen ? (
                                         <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -2530,11 +2532,23 @@ export default function MessagesPage() {
                             </div>
                         )}
 
-                        <div className="shrink-0 p-5 text-center">
-                            <h3 className="font-serif text-[22px] font-semibold">
+                        <div
+                            className={`shrink-0 p-5 text-center ${
+                                callState.callType === "video"
+                                    ? "absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent pt-12 text-white"
+                                    : ""
+                            }`}
+                        >
+                            <h3 className="font-serif text-[22px] font-semibold drop-shadow-sm">
                                 {callState.peer.username}
                             </h3>
-                            <p className={`mt-1 text-sm ${mutedText}`}>
+                            <p
+                                className={`mt-1 text-sm ${
+                                    callState.callType === "video"
+                                        ? "text-white/85"
+                                        : mutedText
+                                }`}
+                            >
                                 {callState.status === "incoming"
                                     ? `Incoming ${callState.callType} call...`
                                     : callState.status === "calling"
@@ -2542,7 +2556,7 @@ export default function MessagesPage() {
                                       : `${callState.callType === "video" ? "Video" : "Voice"} call connected`}
                             </p>
 
-                            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                            <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
                                 {callState.status === "incoming" ? (
                                     <>
                                         <button
@@ -2567,7 +2581,11 @@ export default function MessagesPage() {
                                             onClick={toggleMute}
                                             title={isMuted ? "Unmute microphone" : "Mute microphone"}
                                             className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
-                                                darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
+                                                callState.callType === "video"
+                                                    ? "border-white/25 bg-black/45 text-white backdrop-blur-sm hover:bg-black/65"
+                                                    : darkMode
+                                                      ? "border-[#4b3831]"
+                                                      : "border-[#e3d2c8]"
                                             }`}
                                         >
                                             {isMuted ? "Unmute" : "Mute"}
@@ -2578,9 +2596,7 @@ export default function MessagesPage() {
                                                     type="button"
                                                     onClick={toggleCamera}
                                                     title={isCameraOff ? "Turn camera on" : "Turn camera off"}
-                                                    className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
-                                                        darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
-                                                    }`}
+                                                    className="rounded-full border border-white/25 bg-black/45 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-black/65 cursor-pointer"
                                                 >
                                                     {isCameraOff ? "Camera on" : "Camera off"}
                                                 </button>
@@ -2589,9 +2605,7 @@ export default function MessagesPage() {
                                                     onClick={() => void switchCamera()}
                                                     disabled={isSwitchingCamera}
                                                     title={cameraFacing === "user" ? "Switch to back camera" : "Switch to front camera"}
-                                                    className={`rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer ${
-                                                        darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
-                                                    }`}
+                                                    className="rounded-full border border-white/25 bg-black/45 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-black/65 disabled:opacity-50 cursor-pointer"
                                                 >
                                                     {cameraFacing === "user" ? "Back cam" : "Front cam"}
                                                 </button>
@@ -2599,9 +2613,7 @@ export default function MessagesPage() {
                                                     type="button"
                                                     onClick={() => setIsCallFullscreen((prev) => !prev)}
                                                     title={isCallFullscreen ? "Exit full screen" : "Full screen"}
-                                                    className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
-                                                        darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
-                                                    }`}
+                                                    className="rounded-full border border-white/25 bg-black/45 px-4 py-2 text-xs font-semibold text-white backdrop-blur-sm hover:bg-black/65 cursor-pointer"
                                                 >
                                                     {isCallFullscreen ? "Exit full" : "Full screen"}
                                                 </button>

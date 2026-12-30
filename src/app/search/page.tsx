@@ -193,7 +193,7 @@ function SearchResultsContent() {
                             </svg>
                         </div>
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
-                            Common
+                            Batchit
                         </span>
                     </Link>
 
@@ -265,7 +265,7 @@ function SearchResultsContent() {
                     <div className="flex flex-wrap items-start justify-between gap-4">
                         <div>
                             <h1 className="font-serif text-[30px] font-semibold leading-tight tracking-tight">
-                                {q ? `Search results for “${q}”` : "Search Common"}
+                                {q ? `Search results for “${q}”` : "Search Batchit"}
                             </h1>
                             {q ? (
                                 <p className={`mt-1 text-sm ${mutedText}`}>
