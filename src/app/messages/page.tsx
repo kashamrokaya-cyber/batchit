@@ -179,6 +179,7 @@ export default function MessagesPage() {
     const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
     const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
     const callConnectedAtRef = useRef<number | null>(null);
+    const pendingIceCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
 
     const selectedPeerRef = useRef<ChatUser | null>(null);
     const selectedGroupRef = useRef<ChatGroup | null>(null);
@@ -380,7 +381,21 @@ export default function MessagesPage() {
         setIsMuted(false);
         setIsCameraOff(false);
         callConnectedAtRef.current = null;
+        pendingIceCandidatesRef.current = [];
         setCallState({ status: "idle", callType: "audio", peer: null });
+    }, []);
+
+    const flushPendingIceCandidates = useCallback(async (pc: RTCPeerConnection) => {
+        const queued = pendingIceCandidatesRef.current;
+        if (!queued.length) return;
+        pendingIceCandidatesRef.current = [];
+        for (const candidate of queued) {
+            try {
+                await pc.addIceCandidate(new RTCIceCandidate(candidate));
+            } catch {
+                // Ignore stale ICE candidate
+            }
+        }
     }, []);
 
     const logCallEvent = useCallback(
@@ -435,9 +450,11 @@ export default function MessagesPage() {
                 if (!stream) return;
                 if (remoteVideoRef.current) {
                     remoteVideoRef.current.srcObject = stream;
+                    void remoteVideoRef.current.play().catch(() => {});
                 }
                 if (remoteAudioRef.current) {
                     remoteAudioRef.current.srcObject = stream;
+                    void remoteAudioRef.current.play().catch(() => {});
                 }
             };
 
@@ -465,7 +482,7 @@ export default function MessagesPage() {
         socket.emit("user:online", profile._id);
 
         const handleOnlineUsers = (ids: string[]) => {
-            const onlineSet = new Set(ids);
+            const onlineSet = new Set(ids.map((id) => String(id)));
             setOnlineUserIds(onlineSet);
 
             // If the active call peer went offline unexpectedly, end the call cleanly
@@ -546,6 +563,7 @@ export default function MessagesPage() {
                 socket.emit("call:reject", { to: payload.from, from: profile._id });
                 return;
             }
+            pendingIceCandidatesRef.current = [];
             const caller =
                 payload.fromUser ||
                 threadsRef.current.find((t) => t.user._id === payload.from)?.user || {
@@ -580,6 +598,7 @@ export default function MessagesPage() {
                 await pc.setRemoteDescription(
                     new RTCSessionDescription(payload.answer)
                 );
+                await flushPendingIceCandidates(pc);
                 callConnectedAtRef.current = Date.now();
                 setCallState((prev) => ({ ...prev, status: "connected" }));
             } catch (err) {
@@ -589,11 +608,20 @@ export default function MessagesPage() {
         };
 
         const handleIceCandidate = async (payload: {
+            from?: string;
             candidate: RTCIceCandidateInit;
         }) => {
-            if (!peerConnRef.current) return;
+            const currentPeerId = callStateRef.current.peer?._id;
+            if (payload.from && currentPeerId && payload.from !== currentPeerId) {
+                return;
+            }
+            const pc = peerConnRef.current;
+            if (!pc || !pc.remoteDescription) {
+                pendingIceCandidatesRef.current.push(payload.candidate);
+                return;
+            }
             try {
-                await peerConnRef.current.addIceCandidate(
+                await pc.addIceCandidate(
                     new RTCIceCandidate(payload.candidate)
                 );
             } catch {
@@ -756,14 +784,16 @@ export default function MessagesPage() {
             socket.off("group:typing:update", handleGroupTyping);
             socket.off("group:call:incoming", handleGroupCallIncoming);
         };
-    }, [profile?._id, fetchThreads, fetchGroups, cleanupCall]);
+    }, [profile?._id, fetchThreads, fetchGroups, cleanupCall, flushPendingIceCandidates]);
 
     const startCall = async (callType: "audio" | "video") => {
         if (!selectedPeer || !profile?._id) return;
-        if (!onlineUserIds.has(selectedPeer._id)) {
+        if (callStateRef.current.status !== "idle") return;
+        if (!onlineUserIds.has(String(selectedPeer._id))) {
             toast.info(`${selectedPeer.username} is offline right now.`);
             return;
         }
+        pendingIceCandidatesRef.current = [];
 
         try {
             const stream = await navigator.mediaDevices.getUserMedia({
@@ -838,6 +868,7 @@ export default function MessagesPage() {
             }
 
             await pc.setRemoteDescription(new RTCSessionDescription(callState.offer));
+            await flushPendingIceCandidates(pc);
             const answer = await pc.createAnswer();
             await pc.setLocalDescription(answer);
 
