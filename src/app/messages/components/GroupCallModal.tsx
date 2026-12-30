@@ -72,6 +72,9 @@ export default function GroupCallModal({
     const [peers, setPeers] = useState<PeerStream[]>([]);
     const [isMuted, setIsMuted] = useState(false);
     const [isCameraOff, setIsCameraOff] = useState(false);
+    const [isFullscreen, setIsFullscreen] = useState(false);
+    const [cameraFacing, setCameraFacing] = useState<"user" | "environment">("user");
+    const [isSwitchingCamera, setIsSwitchingCamera] = useState(false);
 
     const localStreamRef = useRef<MediaStream | null>(null);
     const localVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -366,6 +369,49 @@ export default function GroupCallModal({
         setIsCameraOff(!videoTrack.enabled);
     };
 
+    const switchCamera = async () => {
+        if (callType !== "video" || isSwitchingCamera) return;
+        const currentStream = localStreamRef.current;
+        if (!currentStream) return;
+
+        const nextFacing = cameraFacing === "user" ? "environment" : "user";
+        setIsSwitchingCamera(true);
+        try {
+            const newStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: nextFacing } },
+                audio: false,
+            });
+            const newVideoTrack = newStream.getVideoTracks()[0];
+            if (!newVideoTrack) return;
+
+            const oldVideoTrack = currentStream.getVideoTracks()[0];
+            newVideoTrack.enabled = !isCameraOff;
+
+            for (const pc of peerConnectionsRef.current.values()) {
+                const sender = pc.getSenders().find((s) => s.track?.kind === "video");
+                if (sender) {
+                    await sender.replaceTrack(newVideoTrack);
+                }
+            }
+
+            if (oldVideoTrack) {
+                currentStream.removeTrack(oldVideoTrack);
+                oldVideoTrack.stop();
+            }
+            currentStream.addTrack(newVideoTrack);
+
+            if (localVideoRef.current) {
+                localVideoRef.current.srcObject = currentStream;
+                void localVideoRef.current.play().catch(() => {});
+            }
+            setCameraFacing(nextFacing);
+        } catch {
+            toast.error("Could not switch camera on this device.");
+        } finally {
+            setIsSwitchingCamera(false);
+        }
+    };
+
     const cardClass = darkMode
         ? "border-[#3a2f2b] bg-[#241c19] text-[#f4eae4]"
         : "border-[#efe2db] bg-white text-[#2b201c]";
@@ -375,10 +421,18 @@ export default function GroupCallModal({
             role="dialog"
             aria-modal="true"
             aria-label={`Group ${callType} call`}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
+            className={`fixed inset-0 z-50 flex items-center justify-center bg-black/75 ${
+                isFullscreen ? "p-0" : "p-4"
+            }`}
         >
-            <div className={`w-full max-w-3xl overflow-hidden rounded-3xl border shadow-2xl ${cardClass}`}>
-                <div className="flex items-center justify-between border-b border-[#f0e3dc] px-5 py-3.5">
+            <div
+                className={`flex flex-col overflow-hidden border shadow-2xl ${cardClass} ${
+                    isFullscreen
+                        ? "h-[100dvh] w-screen max-w-none rounded-none border-0"
+                        : "w-full max-w-3xl rounded-3xl"
+                }`}
+            >
+                <div className="flex shrink-0 items-center justify-between border-b border-[#f0e3dc] px-5 py-3.5">
                     <div>
                         <h3 className="font-serif text-[20px] font-semibold">
                             {groupName}
@@ -387,18 +441,55 @@ export default function GroupCallModal({
                             Group {callType} call • {peers.length + 1} connected
                         </p>
                     </div>
+                    {callType === "video" ? (
+                        <button
+                            type="button"
+                            onClick={() => setIsFullscreen((prev) => !prev)}
+                            title={isFullscreen ? "Exit full screen" : "Full screen"}
+                            aria-label={isFullscreen ? "Exit full screen" : "Full screen"}
+                            className={`flex h-9 w-9 items-center justify-center rounded-full border transition-colors cursor-pointer ${
+                                darkMode ? "border-[#4b3831] hover:bg-[#332722]" : "border-[#e3d2c8] hover:bg-[#f7efe9]"
+                            }`}
+                        >
+                            {isFullscreen ? (
+                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+                                    <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+                                    <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+                                    <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+                                </svg>
+                            ) : (
+                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M15 3h6v6" />
+                                    <path d="M9 21H3v-6" />
+                                    <path d="M21 3l-7 7" />
+                                    <path d="M3 21l7-7" />
+                                </svg>
+                            )}
+                        </button>
+                    ) : null}
                 </div>
 
-                <div className="grid grid-cols-1 gap-3 bg-[#1a1412] p-4 sm:grid-cols-2">
+                <div
+                    className={`grid grid-cols-1 gap-3 bg-[#1a1412] p-4 sm:grid-cols-2 ${
+                        isFullscreen ? "flex-1 min-h-0 overflow-y-auto content-center" : ""
+                    }`}
+                >
                     {/* Local user tile */}
-                    <div className="relative flex h-44 flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#2a201c] text-white">
+                    <div
+                        className={`relative flex flex-col items-center justify-center overflow-hidden rounded-2xl bg-[#2a201c] text-white ${
+                            isFullscreen ? "min-h-[220px]" : "h-44"
+                        }`}
+                    >
                         {callType === "video" ? (
                             <video
                                 ref={localVideoRef}
                                 autoPlay
                                 playsInline
                                 muted
-                                className="h-full w-full object-cover"
+                                className={`h-full w-full object-cover ${
+                                    cameraFacing === "user" ? "scale-x-[-1]" : ""
+                                }`}
                             />
                         ) : (
                             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#8f2d14] text-lg font-bold">
@@ -416,10 +507,11 @@ export default function GroupCallModal({
                     ))}
                 </div>
 
-                <div className="flex items-center justify-center gap-3 p-4">
+                <div className="flex shrink-0 flex-wrap items-center justify-center gap-2.5 p-4">
                     <button
                         type="button"
                         onClick={toggleMute}
+                        title={isMuted ? "Unmute microphone" : "Mute microphone"}
                         className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
                             darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
                         }`}
@@ -427,15 +519,39 @@ export default function GroupCallModal({
                         {isMuted ? "Unmute" : "Mute"}
                     </button>
                     {callType === "video" ? (
-                        <button
-                            type="button"
-                            onClick={toggleCamera}
-                            className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
-                                darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
-                            }`}
-                        >
-                            {isCameraOff ? "Camera on" : "Camera off"}
-                        </button>
+                        <>
+                            <button
+                                type="button"
+                                onClick={toggleCamera}
+                                title={isCameraOff ? "Turn camera on" : "Turn camera off"}
+                                className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
+                                    darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
+                                }`}
+                            >
+                                {isCameraOff ? "Camera on" : "Camera off"}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => void switchCamera()}
+                                disabled={isSwitchingCamera}
+                                title={cameraFacing === "user" ? "Switch to back camera" : "Switch to front camera"}
+                                className={`rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer ${
+                                    darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
+                                }`}
+                            >
+                                {cameraFacing === "user" ? "Back cam" : "Front cam"}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() => setIsFullscreen((prev) => !prev)}
+                                title={isFullscreen ? "Exit full screen" : "Full screen"}
+                                className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
+                                    darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
+                                }`}
+                            >
+                                {isFullscreen ? "Exit full" : "Full screen"}
+                            </button>
+                        </>
                     ) : null}
                     <button
                         type="button"

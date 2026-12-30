@@ -173,6 +173,9 @@ export default function MessagesPage() {
     });
     const [isMuted, setIsMuted] = useState(false);
     const [isCameraOff, setIsCameraOff] = useState(false);
+    const [isCallFullscreen, setIsCallFullscreen] = useState(false);
+    const [cameraFacing, setCameraFacing] = useState<"user" | "environment">("user");
+    const [isSwitchingCamera, setIsSwitchingCamera] = useState(false);
     const peerConnRef = useRef<RTCPeerConnection | null>(null);
     const localStreamRef = useRef<MediaStream | null>(null);
     const localVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -392,6 +395,9 @@ export default function MessagesPage() {
         remoteStreamRef.current = null;
         setIsMuted(false);
         setIsCameraOff(false);
+        setIsCallFullscreen(false);
+        setCameraFacing("user");
+        setIsSwitchingCamera(false);
         callConnectedAtRef.current = null;
         pendingIceCandidatesRef.current = [];
         setCallState({ status: "idle", callType: "audio", peer: null });
@@ -946,6 +952,50 @@ export default function MessagesPage() {
         if (!videoTrack) return;
         videoTrack.enabled = !videoTrack.enabled;
         setIsCameraOff(!videoTrack.enabled);
+    };
+
+    const switchCamera = async () => {
+        if (callStateRef.current.callType !== "video" || isSwitchingCamera) return;
+        const currentStream = localStreamRef.current;
+        if (!currentStream) return;
+
+        const nextFacing = cameraFacing === "user" ? "environment" : "user";
+        setIsSwitchingCamera(true);
+        try {
+            const newStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: nextFacing } },
+                audio: false,
+            });
+            const newVideoTrack = newStream.getVideoTracks()[0];
+            if (!newVideoTrack) return;
+
+            const oldVideoTrack = currentStream.getVideoTracks()[0];
+            newVideoTrack.enabled = !isCameraOff;
+
+            // Replace the track on the active WebRTC peer connection seamlessly
+            const sender = peerConnRef.current
+                ?.getSenders()
+                .find((s) => s.track?.kind === "video");
+            if (sender) {
+                await sender.replaceTrack(newVideoTrack);
+            }
+
+            if (oldVideoTrack) {
+                currentStream.removeTrack(oldVideoTrack);
+                oldVideoTrack.stop();
+            }
+            currentStream.addTrack(newVideoTrack);
+
+            if (localVideoRef.current) {
+                localVideoRef.current.srcObject = currentStream;
+                void localVideoRef.current.play().catch(() => {});
+            }
+            setCameraFacing(nextFacing);
+        } catch {
+            toast.error("Could not switch camera on this device.");
+        } finally {
+            setIsSwitchingCamera(false);
+        }
     };
 
     const emitTyping = (isTyping: boolean) => {
@@ -2358,13 +2408,23 @@ export default function MessagesPage() {
                 <div
                     role="dialog"
                     aria-modal="true"
-                    className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+                    className={`fixed inset-0 z-50 flex items-center justify-center bg-black/75 ${
+                        isCallFullscreen ? "p-0" : "p-4"
+                    }`}
                 >
                     <div
-                        className={`w-full max-w-lg overflow-hidden rounded-3xl border shadow-2xl ${cardClass}`}
+                        className={`flex flex-col overflow-hidden border shadow-2xl ${cardClass} ${
+                            isCallFullscreen
+                                ? "h-[100dvh] w-screen max-w-none rounded-none border-0"
+                                : "w-full max-w-lg rounded-3xl"
+                        }`}
                     >
                         {callState.callType === "video" ? (
-                            <div className="relative h-[320px] w-full bg-[#1a1412]">
+                            <div
+                                className={`relative w-full bg-[#1a1412] ${
+                                    isCallFullscreen ? "flex-1 min-h-0" : "h-[320px]"
+                                }`}
+                            >
                                 <video
                                     ref={remoteVideoRef}
                                     autoPlay
@@ -2376,8 +2436,33 @@ export default function MessagesPage() {
                                     autoPlay
                                     playsInline
                                     muted
-                                    className="absolute bottom-3 right-3 h-24 w-32 rounded-xl border border-white/30 bg-black object-cover"
+                                    className={`absolute bottom-3 right-3 h-24 w-32 rounded-xl border border-white/30 bg-black object-cover ${
+                                        cameraFacing === "user" ? "scale-x-[-1]" : ""
+                                    }`}
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setIsCallFullscreen((prev) => !prev)}
+                                    aria-label={isCallFullscreen ? "Exit full screen" : "Full screen"}
+                                    title={isCallFullscreen ? "Exit full screen" : "Full screen"}
+                                    className="absolute right-3 top-3 flex h-9 w-9 items-center justify-center rounded-full bg-black/55 text-white backdrop-blur-sm transition-colors hover:bg-black/75 cursor-pointer"
+                                >
+                                    {isCallFullscreen ? (
+                                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M8 3v3a2 2 0 0 1-2 2H3" />
+                                            <path d="M21 8h-3a2 2 0 0 1-2-2V3" />
+                                            <path d="M3 16h3a2 2 0 0 1 2 2v3" />
+                                            <path d="M16 21v-3a2 2 0 0 1 2-2h3" />
+                                        </svg>
+                                    ) : (
+                                        <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                            <path d="M15 3h6v6" />
+                                            <path d="M9 21H3v-6" />
+                                            <path d="M21 3l-7 7" />
+                                            <path d="M3 21l7-7" />
+                                        </svg>
+                                    )}
+                                </button>
                             </div>
                         ) : (
                             <div className="flex flex-col items-center py-8">
@@ -2393,7 +2478,7 @@ export default function MessagesPage() {
                             </div>
                         )}
 
-                        <div className="p-5 text-center">
+                        <div className="shrink-0 p-5 text-center">
                             <h3 className="font-serif text-[22px] font-semibold">
                                 {callState.peer.username}
                             </h3>
@@ -2405,7 +2490,7 @@ export default function MessagesPage() {
                                       : `${callState.callType === "video" ? "Video" : "Voice"} call connected`}
                             </p>
 
-                            <div className="mt-5 flex items-center justify-center gap-3">
+                            <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
                                 {callState.status === "incoming" ? (
                                     <>
                                         <button
@@ -2428,6 +2513,7 @@ export default function MessagesPage() {
                                         <button
                                             type="button"
                                             onClick={toggleMute}
+                                            title={isMuted ? "Unmute microphone" : "Mute microphone"}
                                             className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
                                                 darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
                                             }`}
@@ -2435,15 +2521,39 @@ export default function MessagesPage() {
                                             {isMuted ? "Unmute" : "Mute"}
                                         </button>
                                         {callState.callType === "video" ? (
-                                            <button
-                                                type="button"
-                                                onClick={toggleCamera}
-                                                className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
-                                                    darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
-                                                }`}
-                                            >
-                                                {isCameraOff ? "Camera on" : "Camera off"}
-                                            </button>
+                                            <>
+                                                <button
+                                                    type="button"
+                                                    onClick={toggleCamera}
+                                                    title={isCameraOff ? "Turn camera on" : "Turn camera off"}
+                                                    className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
+                                                        darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
+                                                    }`}
+                                                >
+                                                    {isCameraOff ? "Camera on" : "Camera off"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => void switchCamera()}
+                                                    disabled={isSwitchingCamera}
+                                                    title={cameraFacing === "user" ? "Switch to back camera" : "Switch to front camera"}
+                                                    className={`rounded-full border px-4 py-2 text-xs font-semibold disabled:opacity-50 cursor-pointer ${
+                                                        darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
+                                                    }`}
+                                                >
+                                                    {cameraFacing === "user" ? "Back cam" : "Front cam"}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => setIsCallFullscreen((prev) => !prev)}
+                                                    title={isCallFullscreen ? "Exit full screen" : "Full screen"}
+                                                    className={`rounded-full border px-4 py-2 text-xs font-semibold cursor-pointer ${
+                                                        darkMode ? "border-[#4b3831]" : "border-[#e3d2c8]"
+                                                    }`}
+                                                >
+                                                    {isCallFullscreen ? "Exit full" : "Full screen"}
+                                                </button>
+                                            </>
                                         ) : null}
                                         <button
                                             type="button"
