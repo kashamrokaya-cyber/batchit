@@ -12,6 +12,7 @@ import GroupCallModal from "./components/GroupCallModal";
 import VoiceRecorderButton from "./components/VoiceRecorderButton";
 import MessageMenu from "./components/MessageMenu";
 import { getSocket } from "@/src/lib/socket";
+import { getIceServers } from "@/src/lib/webrtc";
 
 type ChatUser = {
     _id: string;
@@ -75,9 +76,7 @@ type CallState = {
     offer?: RTCSessionDescriptionInit;
 };
 
-const ICE_SERVERS: RTCConfiguration = {
-    iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-};
+const ICE_SERVERS: RTCConfiguration = getIceServers();
 
 function formatCallDuration(totalSeconds: number): string {
     if (!totalSeconds || totalSeconds < 1) return "";

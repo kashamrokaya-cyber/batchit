@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "react-toastify";
 import { getSocket } from "@/src/lib/socket";
+import { getIceServers } from "@/src/lib/webrtc";
 
 type PeerStream = {
     userId: string;
@@ -10,9 +11,7 @@ type PeerStream = {
     stream: MediaStream;
 };
 
-const ICE_SERVERS: RTCConfiguration = {
-    iceServers: [{ urls: "stun:stun.l.google.com:19302" }],
-};
+const ICE_SERVERS: RTCConfiguration = getIceServers();
 
 function RemoteTile({
     peer,
