@@ -1304,56 +1304,7 @@ export default function MessagesPage() {
             </header>
 
             {/* Main layout matching mockup */}
-            <main className="mx-auto grid max-w-[1320px] grid-cols-1 gap-4 px-3 py-3 sm:px-5 md:gap-7 md:px-7 md:py-8 lg:grid-cols-[240px_minmax(0,1fr)]">
-                {/* Mobile-only pill navigation */}
-                <nav
-                    aria-label="Mobile navigation"
-                    className={`flex items-center justify-between gap-1 rounded-full border p-1 shadow-[0_2px_10px_rgba(48,29,21,0.03)] lg:hidden ${cardClass}`}
-                >
-                    <Link
-                        href="/dashboard"
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors ${
-                            darkMode ? "hover:bg-[#2f2521]" : "hover:bg-[#faf2ee]"
-                        }`}
-                    >
-                        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M3 10.5L12 3l9 7.5" />
-                            <path d="M5 9.5V20h14V9.5" />
-                        </svg>
-                        <span>Home</span>
-                    </Link>
-                    <Link
-                        href="/messages"
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-semibold ${
-                            darkMode
-                                ? "bg-[#3d2922] text-[#f4a58d]"
-                                : "bg-[#fbebe5] text-[#8f2d14]"
-                        }`}
-                    >
-                        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                        </svg>
-                        <span>Messages</span>
-                        {totalUnread > 0 ? (
-                            <span className="flex h-4.5 min-w-4.5 items-center justify-center rounded-full bg-[#8f2d14] px-1.5 text-[10px] font-bold text-white">
-                                {totalUnread}
-                            </span>
-                        ) : null}
-                    </Link>
-                    <Link
-                        href="/profile"
-                        className={`flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-2 text-[13px] font-medium transition-colors ${
-                            darkMode ? "hover:bg-[#2f2521]" : "hover:bg-[#faf2ee]"
-                        }`}
-                    >
-                        <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
-                            <circle cx="12" cy="8" r="4" />
-                            <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
-                        </svg>
-                        <span>Profile</span>
-                    </Link>
-                </nav>
-
+            <main className="mx-auto grid max-w-[1320px] grid-cols-1 gap-0 px-0 py-0 md:gap-7 md:px-7 md:py-8 lg:grid-cols-[240px_minmax(0,1fr)]">
                 {/* Left Sidebar (desktop only) */}
                 <aside className="hidden space-y-4 lg:sticky lg:top-[100px] lg:block lg:self-start">
                     <nav className={`rounded-2xl border p-3 shadow-[0_2px_12px_rgba(48,29,21,0.03)] ${cardClass}`}>
@@ -1411,42 +1362,42 @@ export default function MessagesPage() {
                 </aside>
 
                 {/* Messages Main Container */}
-                <section className="min-w-0 space-y-3 md:space-y-5">
-                    {/* <div className="flex items-center justify-between gap-3 px-0.5 md:flex-wrap md:gap-4">
+                <section className="min-w-0 md:space-y-5">
+                    <div className="hidden flex-wrap items-center justify-between gap-4 md:flex">
                         <div>
-                            <h1 className="font-serif text-[26px] font-semibold leading-tight tracking-tight md:text-[30px]">
+                            <h1 className="font-serif text-[30px] font-semibold leading-tight tracking-tight">
                                 Messages
                             </h1>
-                            <p className={`mt-0.5 text-xs md:text-sm ${mutedText}`}>
-                                <span className="md:hidden">Tap a profile to view chat</span>
-                                <span className="hidden md:inline">
-                                    Real-time chats with your mutual friends
-                                </span>
+                            <p className={`mt-0.5 text-sm ${mutedText}`}>
+                                Real-time chats with your mutual friends
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => setShowCreateGroupModal(true)}
-                            className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-[#8f2d14] px-4 py-2 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#762410] md:hidden cursor-pointer"
-                            title="Create group"
-                        >
-                            <svg className="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                <path d="M12 20h9" />
-                                <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                            </svg>
-                            <span>New</span>
-                        </button>
-                    </div> */}
+                    </div>
 
                     <div
-                        className={`grid h-[calc(100dvh-230px)] min-h-[460px] grid-cols-1 grid-rows-[auto_minmax(0,1fr)] overflow-hidden rounded-3xl border shadow-[0_2px_16px_rgba(48,29,21,0.04)] md:h-auto md:min-h-[560px] md:grid-rows-none md:grid-cols-[290px_minmax(0,1fr)] ${cardClass}`}
+                        className={`flex h-[calc(100dvh-68px)] flex-col overflow-hidden border-t shadow-[0_2px_16px_rgba(48,29,21,0.04)] md:grid md:h-auto md:min-h-[560px] md:grid-cols-[290px_minmax(0,1fr)] md:rounded-3xl md:border ${cardClass}`}
                     >
-                        {/* Mobile horizontal avatars & groups strip */}
+                        {/* Mobile top bar: back arrow + horizontal avatars & groups strip */}
                         <div
-                            className={`flex items-center gap-3 overflow-x-auto border-b px-4 py-3 md:hidden ${
+                            className={`flex shrink-0 items-center gap-3 overflow-x-auto border-b px-3 py-2.5 md:hidden ${
                                 darkMode ? "border-[#3a2f2b]" : "border-[#f0e3dc]"
                             }`}
                         >
+                            <Link
+                                href="/dashboard"
+                                aria-label="Back to home"
+                                title="Back to home"
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors ${
+                                    darkMode
+                                        ? "bg-[#332722] text-[#f4eae4] hover:bg-[#40312b]"
+                                        : "bg-[#f8eee8] text-[#2b201c] hover:bg-[#efe0d7]"
+                                }`}
+                            >
+                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M19 12H5" />
+                                    <path d="M12 19l-7-7 7-7" />
+                                </svg>
+                            </Link>
                             {threads.map((thread) => {
                                 const isActive =
                                     !selectedGroup && selectedPeer?._id === thread.user._id;
@@ -1744,7 +1695,7 @@ export default function MessagesPage() {
                         </div>
 
                         {/* Active Chat Pane */}
-                        <div className="flex min-h-[520px] flex-col">
+                        <div className="flex min-h-0 flex-1 flex-col md:min-h-[520px]">
                             {selectedGroup ? (
                                 <>
                                     {/* Group Header */}
