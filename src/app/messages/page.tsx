@@ -178,6 +178,7 @@ export default function MessagesPage() {
     const localVideoRef = useRef<HTMLVideoElement | null>(null);
     const remoteVideoRef = useRef<HTMLVideoElement | null>(null);
     const remoteAudioRef = useRef<HTMLAudioElement | null>(null);
+    const remoteStreamRef = useRef<MediaStream | null>(null);
     const callConnectedAtRef = useRef<number | null>(null);
     const pendingIceCandidatesRef = useRef<RTCIceCandidateInit[]>([]);
 
@@ -208,6 +209,16 @@ export default function MessagesPage() {
             localStreamRef.current
         ) {
             localVideoRef.current.srcObject = localStreamRef.current;
+        }
+        if (callState.status !== "idle" && remoteStreamRef.current) {
+            if (remoteVideoRef.current) {
+                remoteVideoRef.current.srcObject = remoteStreamRef.current;
+                void remoteVideoRef.current.play().catch(() => {});
+            }
+            if (remoteAudioRef.current) {
+                remoteAudioRef.current.srcObject = remoteStreamRef.current;
+                void remoteAudioRef.current.play().catch(() => {});
+            }
         }
     }, [callState.status, callState.callType]);
 
@@ -378,6 +389,7 @@ export default function MessagesPage() {
         if (remoteAudioRef.current) {
             remoteAudioRef.current.srcObject = null;
         }
+        remoteStreamRef.current = null;
         setIsMuted(false);
         setIsCameraOff(false);
         callConnectedAtRef.current = null;
@@ -448,6 +460,7 @@ export default function MessagesPage() {
             pc.ontrack = (event) => {
                 const [stream] = event.streams;
                 if (!stream) return;
+                remoteStreamRef.current = stream;
                 if (remoteVideoRef.current) {
                     remoteVideoRef.current.srcObject = stream;
                     void remoteVideoRef.current.play().catch(() => {});
@@ -461,7 +474,6 @@ export default function MessagesPage() {
             pc.onconnectionstatechange = () => {
                 if (
                     pc.connectionState === "failed" ||
-                    pc.connectionState === "disconnected" ||
                     pc.connectionState === "closed"
                 ) {
                     cleanupCall();
