@@ -1,5 +1,6 @@
 import mongoConnect from "@/src/database/conntection";
 import Comment from "@/src/database/modals/comment.schema";
+import Friendship from "@/src/database/modals/friendship.schema";
 import Notification from "@/src/database/modals/notification.schema";
 import Post from "@/src/database/modals/post.schema";
 import "@/src/database/modals/user.schema";
@@ -79,6 +80,24 @@ export async function POST(request: Request, { params }: RouteContext) {
             .lean<{ _id: mongoose.Types.ObjectId; author?: mongoose.Types.ObjectId }>();
         if (!postDoc) {
             return NextResponse.json({ message: "Post not found" }, { status: 404 });
+        }
+
+        const myId = String(loggedUser.userId);
+        const postAuthorId = postDoc.author?.toString();
+        if (postAuthorId && postAuthorId !== myId) {
+            const isFriend = await Friendship.exists({
+                status: "accepted",
+                $or: [
+                    { requester: myId, recipient: postAuthorId },
+                    { requester: postAuthorId, recipient: myId },
+                ],
+            });
+            if (!isFriend) {
+                return NextResponse.json(
+                    { message: "Only accepted friends can comment on this post" },
+                    { status: 403 }
+                );
+            }
         }
 
         let parentCommentId: string | null = null;

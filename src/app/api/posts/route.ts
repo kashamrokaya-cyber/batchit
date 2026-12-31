@@ -130,12 +130,13 @@ export async function POST(request: Request) {
         let mediaType: "" | "image" | "video" = "";
 
         if (media instanceof File && media.size > 0) {
-            const isImage = ALLOWED_IMAGE_TYPES.includes(media.type);
-            const isVideo = ALLOWED_VIDEO_TYPES.includes(media.type);
+            const lowerType = (media.type || "").toLowerCase();
+            const isImage = lowerType.startsWith("image/") || ALLOWED_IMAGE_TYPES.includes(lowerType);
+            const isVideo = lowerType.startsWith("video/") || ALLOWED_VIDEO_TYPES.includes(lowerType);
 
             if (!isImage && !isVideo) {
                 return NextResponse.json(
-                    { message: "File must be an image (JPEG, PNG, WebP, GIF) or video (MP4, WebM, MOV)" },
+                    { message: "File must be an image or a video (MP4, WebM, MOV)" },
                     { status: 400 }
                 );
             }

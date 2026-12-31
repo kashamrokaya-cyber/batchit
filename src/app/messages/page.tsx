@@ -9,6 +9,7 @@ import ProfileDropdown, { type UserProfile } from "../dashboard/components/Profi
 import SearchBar from "../dashboard/components/SearchBar";
 import CreateGroupModal, { type ChatGroup } from "./components/CreateGroupModal";
 import GroupCallModal from "./components/GroupCallModal";
+import GroupSettingsModal from "./components/GroupSettingsModal";
 import VoiceRecorderButton from "./components/VoiceRecorderButton";
 import MessageMenu from "./components/MessageMenu";
 import { getSocket } from "@/src/lib/socket";
@@ -139,6 +140,7 @@ export default function MessagesPage() {
     const [selectedPeer, setSelectedPeer] = useState<ChatUser | null>(null);
     const [groups, setGroups] = useState<ChatGroup[]>([]);
     const [selectedGroup, setSelectedGroup] = useState<ChatGroup | null>(null);
+    const [showGroupSettings, setShowGroupSettings] = useState(false);
     const [groupMessages, setGroupMessages] = useState<GroupChatMessage[]>([]);
     const [isLoadingGroupMessages, setIsLoadingGroupMessages] = useState(false);
     const [groupTypingUsers, setGroupTypingUsers] = useState<Record<string, string>>({});
@@ -1861,6 +1863,21 @@ export default function MessagesPage() {
                                                     <rect x="1" y="5" width="15" height="14" rx="2" ry="2" />
                                                 </svg>
                                             </button>
+                                            <button
+                                                type="button"
+                                                onClick={() => setShowGroupSettings(true)}
+                                                aria-label="Group settings"
+                                                title="Group settings"
+                                                className={`flex h-9 w-9 items-center justify-center rounded-full transition-colors cursor-pointer ${
+                                                    darkMode ? "hover:bg-[#332722]" : "hover:bg-[#f7efe9]"
+                                                }`}
+                                            >
+                                                <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                                    <circle cx="12" cy="12" r="1" />
+                                                    <circle cx="12" cy="5" r="1" />
+                                                    <circle cx="12" cy="19" r="1" />
+                                                </svg>
+                                            </button>
                                         </div>
                                     </div>
 
@@ -2632,6 +2649,27 @@ export default function MessagesPage() {
                         </div>
                     </div>
                 </div>
+            ) : null}
+            {showGroupSettings && selectedGroup && profile?._id ? (
+                <GroupSettingsModal
+                    group={selectedGroup}
+                    currentUserId={profile._id}
+                    darkMode={darkMode}
+                    onClose={() => setShowGroupSettings(false)}
+                    onRenamed={(groupId, newName) => {
+                        setGroups((prev) =>
+                            prev.map((g) => (g._id === groupId ? { ...g, name: newName } : g))
+                        );
+                        setSelectedGroup((prev) =>
+                            prev && prev._id === groupId ? { ...prev, name: newName } : prev
+                        );
+                    }}
+                    onRemoved={(groupId) => {
+                        setGroups((prev) => prev.filter((g) => g._id !== groupId));
+                        setSelectedGroup((prev) => (prev && prev._id === groupId ? null : prev));
+                        setGroupMessages([]);
+                    }}
+                />
             ) : null}
         </div>
     );
