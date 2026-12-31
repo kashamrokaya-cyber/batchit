@@ -185,6 +185,16 @@ const ProfilePage = () => {
         const image = event.target.files?.[0];
         if (!image) return;
 
+        const mime = (image.type || "").toLowerCase();
+        const name = (image.name || "").toLowerCase();
+        if (mime.startsWith("video/") || /\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv|3gp)$/i.test(name) || (mime && !mime.startsWith("image/"))) {
+            const message = "Only image files are allowed (videos such as MP4 are not allowed)";
+            setUploadMessage(message);
+            toast.error(message);
+            event.target.value = "";
+            return;
+        }
+
         setIsUploading(true);
         setUploadMessage("");
 
@@ -256,7 +266,7 @@ const ProfilePage = () => {
                 ref={fileInputRef}
                 className="sr-only"
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
+                accept="image/*"
                 onChange={uploadProfileImage}
                 disabled={isUploading}
             />

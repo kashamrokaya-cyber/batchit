@@ -5,7 +5,29 @@ import cloudinary from "@/src/lib/cloudinary";
 import { NextResponse } from "next/server";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const BLOCKED_EXTENSIONS = /\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv|3gp)$/i;
+const IMAGE_EXTENSIONS =
+    /\.(jpe?g|jfif|png|webp|gif|avif|heic|heif|bmp|tiff?|svg|ico|pjpeg|pjp|jxl)$/i;
+
+function isAllowedImageFile(file: File): boolean {
+    const mime = (file.type || "").toLowerCase().trim();
+    const name = (file.name || "").toLowerCase().trim();
+
+    if (mime.startsWith("video/") || BLOCKED_EXTENSIONS.test(name)) {
+        return false;
+    }
+
+    if (mime.startsWith("image/")) {
+        return true;
+    }
+
+    // Fallback when a client omits MIME type or sends application/octet-stream
+    if (!mime || mime === "application/octet-stream") {
+        return IMAGE_EXTENSIONS.test(name);
+    }
+
+    return false;
+}
 
 function extractCloudinaryPublicId(imageUrl?: string): string | null {
     if (!imageUrl || !imageUrl.includes("res.cloudinary.com")) {
@@ -33,9 +55,9 @@ export async function POST(request: Request) {
             );
         }
 
-        if (!ALLOWED_IMAGE_TYPES.includes(image.type)) {
+        if (!isAllowedImageFile(image)) {
             return NextResponse.json(
-                { message: "Image must be JPEG, PNG, WebP, or GIF" },
+                { message: "Only image files are allowed (videos such as MP4 are not allowed)" },
                 { status: 400 }
             );
         }

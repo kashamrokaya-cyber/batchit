@@ -148,6 +148,14 @@ const EditProfilePage = () => {
         const image = event.target.files?.[0];
         if (!image) return;
 
+        const mime = (image.type || "").toLowerCase();
+        const name = (image.name || "").toLowerCase();
+        if (mime.startsWith("video/") || /\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv|3gp)$/i.test(name) || (mime && !mime.startsWith("image/"))) {
+            toast.error("Only image files are allowed (videos such as MP4 are not allowed)");
+            event.target.value = "";
+            return;
+        }
+
         setIsUploadingAvatar(true);
 
         try {
@@ -184,6 +192,14 @@ const EditProfilePage = () => {
     const handleCoverChange = async (event: ChangeEvent<HTMLInputElement>) => {
         const image = event.target.files?.[0];
         if (!image) return;
+
+        const mime = (image.type || "").toLowerCase();
+        const name = (image.name || "").toLowerCase();
+        if (mime.startsWith("video/") || /\.(mp4|m4v|mov|avi|mkv|webm|wmv|flv|3gp)$/i.test(name) || (mime && !mime.startsWith("image/"))) {
+            toast.error("Only image files are allowed (videos such as MP4 are not allowed)");
+            event.target.value = "";
+            return;
+        }
 
         setIsUploadingCover(true);
 
@@ -319,7 +335,7 @@ const EditProfilePage = () => {
             <input
                 ref={avatarInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
+                accept="image/*"
                 onChange={handleAvatarUpload}
                 disabled={isUploadingAvatar}
                 className="sr-only"
@@ -327,7 +343,7 @@ const EditProfilePage = () => {
             <input
                 ref={coverInputRef}
                 type="file"
-                accept="image/jpeg,image/png,image/webp,image/gif"
+                accept="image/*"
                 onChange={handleCoverChange}
                 className="sr-only"
             />
@@ -606,7 +622,7 @@ const EditProfilePage = () => {
                                         Profile picture
                                     </h2>
                                     <p className={`mt-1 text-[13px] ${mutedText}`}>
-                                        JPEG, PNG, or WebP. Recommended square portrait.
+                                        Any image format (no MP4/video). Recommended square portrait.
                                     </p>
                                 </div>
                             </div>
