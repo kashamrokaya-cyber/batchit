@@ -241,18 +241,11 @@ const DashboardPage = () => {
                 <div className="mx-auto flex h-[68px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-7">
                     {/* Brand */}
                     <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#8f2d14] text-white shadow-sm">
-                            <svg
-                                className="h-5 w-5"
-                                viewBox="0 0 24 24"
-                                fill="currentColor"
-                                aria-hidden="true"
-                            >
-                                <circle cx="12" cy="7.5" r="2.6" />
-                                <circle cx="7.5" cy="14.5" r="2.6" />
-                                <circle cx="16.5" cy="14.5" r="2.6" />
-                            </svg>
-                        </div>
+                        <img
+                            src="/batchit-icon.png"
+                            alt="Batchit logo"
+                            className="h-9 w-9 rounded-xl bg-white object-contain p-0.5 shadow-sm"
+                        />
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
                             Batchit
                         </span>
@@ -280,7 +273,7 @@ const DashboardPage = () => {
             </header>
 
             {/* Main 3-column layout */}
-            <main className="mx-auto grid max-w-[1320px] grid-cols-1 gap-7 px-5 py-8 sm:px-7 lg:grid-cols-[260px_minmax(0,1fr)_270px]">
+            <main className="mx-auto grid max-w-[1320px] grid-cols-1 gap-3 px-4 py-6 sm:px-5 lg:grid-cols-[260px_minmax(0,1fr)_270px]">
                 {/* Left Sidebar (static nav) */}
                 <aside className="lg:sticky lg:top-[100px] lg:self-start">
                     <nav

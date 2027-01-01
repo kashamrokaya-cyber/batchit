@@ -1368,13 +1368,11 @@ export default function MessagesPage() {
             >
                 <div className="mx-auto flex h-[68px] max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-7">
                     <Link href="/dashboard" className="flex items-center gap-3 shrink-0">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#8f2d14] text-white shadow-sm">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <circle cx="12" cy="7.5" r="2.6" />
-                                <circle cx="7.5" cy="14.5" r="2.6" />
-                                <circle cx="16.5" cy="14.5" r="2.6" />
-                            </svg>
-                        </div>
+                        <img
+                            src="/batchit-icon.png"
+                            alt="Batchit logo"
+                            className="h-9 w-9 rounded-xl bg-white object-contain p-0.5 shadow-sm"
+                        />
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
                             Batchit
                         </span>
@@ -1466,20 +1464,9 @@ export default function MessagesPage() {
                 </aside>
 
                 {/* Messages Main Container */}
-                <section className="min-w-0 md:space-y-5">
-                    <div className="hidden flex-wrap items-center justify-between gap-4 md:flex">
-                        <div>
-                            <h1 className="font-serif text-[30px] font-semibold leading-tight tracking-tight">
-                                Messages
-                            </h1>
-                            <p className={`mt-0.5 text-sm ${mutedText}`}>
-                                Real-time chats with your mutual friends
-                            </p>
-                        </div>
-                    </div>
-
+                <section className="min-w-0">
                     <div
-                        className={`flex h-[calc(100dvh-68px)] flex-col overflow-hidden border-t shadow-[0_2px_16px_rgba(48,29,21,0.04)] md:grid md:h-[calc(100dvh-215px)] md:min-h-[520px] md:grid-cols-[290px_minmax(0,1fr)] md:rounded-3xl md:border ${cardClass}`}
+                        className={`flex h-[calc(100dvh-68px)] flex-col overflow-hidden border-t shadow-[0_2px_16px_rgba(48,29,21,0.04)] md:grid md:h-[calc(100dvh-132px)] md:min-h-[520px] md:grid-cols-[290px_minmax(0,1fr)] md:rounded-3xl md:border ${cardClass}`}
                     >
                         {/* Mobile top bar: back arrow + horizontal avatars & groups strip */}
                         <div

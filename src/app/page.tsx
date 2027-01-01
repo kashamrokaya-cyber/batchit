@@ -35,13 +35,11 @@ export default function HomePage() {
             <header className="sticky top-0 z-40 border-b border-[#f0e3dc] bg-white/95 backdrop-blur-sm">
                 <div className="mx-auto flex h-[68px] max-w-[1200px] items-center justify-between px-5 sm:px-7">
                     <Link href="/" className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#8f2d14] text-white shadow-sm">
-                            <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                                <circle cx="12" cy="7.5" r="2.6" />
-                                <circle cx="7.5" cy="14.5" r="2.6" />
-                                <circle cx="16.5" cy="14.5" r="2.6" />
-                            </svg>
-                        </div>
+                        <img
+                            src="/batchit-icon.png"
+                            alt="Batchit logo"
+                            className="h-9 w-9 rounded-xl bg-white object-contain p-0.5 shadow-sm"
+                        />
                         <span className="font-serif text-[23px] font-semibold tracking-tight">
                             Batchit
                         </span>

@@ -56,7 +56,7 @@ console.log(isPasswordCorrect)
 
             .setProtectedHeader({ alg: "HS256" })
             .setIssuedAt()
-            .setExpirationTime("1d")
+            .setExpirationTime("7d")
             .sign(secret);
         console.log(token)
 
@@ -75,14 +75,14 @@ console.log(isPasswordCorrect)
 
         //store token HTTP-only cookie
 
-        const oneDaySeconds = 60 * 60 * 24;
+        const oneWeekSeconds = 60 * 60 * 24 * 7;
         response.cookies.set("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
             sameSite: "lax",
             path: "/",
-            maxAge: oneDaySeconds,
-            expires: new Date(Date.now() + oneDaySeconds * 1000),
+            maxAge: oneWeekSeconds,
+            expires: new Date(Date.now() + oneWeekSeconds * 1000),
         });
 
         return(response)

@@ -36,6 +36,13 @@ export const metadata: Metadata = {
     "voice messages",
   ],
   applicationName: "Batchit",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/batchit-icon.png", type: "image/png", sizes: "256x256" },
+    ],
+    apple: "/apple-icon.png",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -43,12 +50,14 @@ export const metadata: Metadata = {
     title: "Batchit — Your Neighborhood Board",
     description:
       "Share updates, connect with mutual friends, and stay in the loop with your neighborhood on Batchit.",
+    images: [{ url: "/batchit-logo.png", alt: "Batchit logo" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Batchit — Your Neighborhood Board",
     description:
       "Share updates, connect with mutual friends, and stay in the loop with your neighborhood on Batchit.",
+    images: ["/batchit-logo.png"],
   },
   robots: {
     index: true,

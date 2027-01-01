@@ -9,7 +9,7 @@ export async function proxy(req: NextRequest) {
     const isPublicAuthPage = PUBLIC_AUTH_PATHS.has(pathname);
     const token = req.cookies.get("token")?.value;
 
-    // If visiting /, /login, or /register with a valid 1-day token, jump to /dashboard
+    // If visiting /, /login, or /register with a valid 7-day token, jump to /dashboard
     if (isPublicAuthPage) {
         if (!token) {
             return NextResponse.next();
