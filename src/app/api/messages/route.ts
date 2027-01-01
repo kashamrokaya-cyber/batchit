@@ -3,6 +3,7 @@ import Friendship from "@/src/database/modals/friendship.schema";
 import Message from "@/src/database/modals/message.schema";
 import User from "@/src/database/modals/user.schema";
 import { getLoggedUser } from "@/src/lib/auth";
+import { sendPushToUser } from "@/src/lib/push";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
@@ -265,6 +266,29 @@ export async function POST(request: Request) {
             callDuration,
             isRead: false,
         });
+
+        try {
+            const senderDoc = await User.findById(loggedUser.userId)
+                .select("username")
+                .lean<{ username?: string }>();
+            const senderName = senderDoc?.username || "A friend";
+            const pushBody = text
+                ? text.slice(0, 120)
+                : audioUrl
+                  ? "Sent a voice message"
+                  : formatCallPreview(callType, callStatus) || "New message";
+
+            void sendPushToUser(receiverId, {
+                title: isCallEvent ? `${senderName}` : `${senderName}`,
+                body: pushBody,
+                data: {
+                    type: "message",
+                    senderId: String(loggedUser.userId),
+                },
+            });
+        } catch (pushErr) {
+            console.error("Push dispatch failed for message:", pushErr);
+        }
 
         return NextResponse.json(
             {

@@ -103,6 +103,23 @@ export default function SharePostModal({
         void recordShare();
     };
 
+    const handleShareMessenger = async () => {
+        const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+        if (isMobile) {
+            window.location.href = `fb-messenger://share/?link=${encodeURIComponent(postUrl)}`;
+            void recordShare();
+            return;
+        }
+        try {
+            await navigator.clipboard.writeText(postUrl);
+            toast.success("Link copied! Paste it in Messenger.");
+        } catch {
+            // Still open Messenger even if clipboard fails
+        }
+        window.open("https://www.messenger.com/", "_blank", "noopener,noreferrer");
+        void recordShare();
+    };
+
     const handleCopyLink = async () => {
         try {
             await navigator.clipboard.writeText(postUrl);
@@ -188,11 +205,11 @@ export default function SharePostModal({
                 </div>
 
                 {/* External share buttons */}
-                <div className="mt-4 grid grid-cols-3 gap-2.5">
+                <div className="mt-4 grid grid-cols-4 gap-2">
                     <button
                         type="button"
                         onClick={handleShareWhatsApp}
-                        className="flex flex-col items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-3 py-3 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400 cursor-pointer"
+                        className="flex flex-col items-center gap-1.5 rounded-xl border border-emerald-500/25 bg-emerald-500/10 px-2 py-3 text-[11px] font-semibold text-emerald-700 transition-colors hover:bg-emerald-500/20 dark:text-emerald-400 cursor-pointer"
                     >
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91C21.95 6.45 17.5 2 12.04 2zm5.79 14.01c-.24.68-1.42 1.3-1.95 1.38-.5.07-1.13.1-1.82-.11-.42-.13-.96-.31-1.65-.61-2.9-1.25-4.79-4.18-4.94-4.38-.14-.19-1.18-1.57-1.18-2.99 0-1.42.74-2.12 1.01-2.41.26-.29.58-.36.77-.36.19 0 .39 0 .56.01.18.01.42-.07.65.5.24.58.82 2 .89 2.15.07.14.12.31.02.5-.1.19-.14.31-.29.48-.14.17-.3.38-.43.51-.14.14-.29.3-.13.58.17.29.74 1.22 1.59 1.98 1.09.97 2.01 1.27 2.3 1.42.29.14.46.12.63-.07.17-.19.72-.84.91-1.13.19-.29.39-.24.65-.14.26.1 1.68.79 1.97.94.29.14.48.22.55.34.07.12.07.68-.17 1.35z" />
@@ -203,7 +220,7 @@ export default function SharePostModal({
                     <button
                         type="button"
                         onClick={handleShareFacebook}
-                        className="flex flex-col items-center gap-1.5 rounded-xl border border-blue-500/25 bg-blue-500/10 px-3 py-3 text-xs font-semibold text-blue-700 transition-colors hover:bg-blue-500/20 dark:text-blue-400 cursor-pointer"
+                        className="flex flex-col items-center gap-1.5 rounded-xl border border-blue-500/25 bg-blue-500/10 px-2 py-3 text-[11px] font-semibold text-blue-700 transition-colors hover:bg-blue-500/20 dark:text-blue-400 cursor-pointer"
                     >
                         <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
                             <path d="M22 12c0-5.52-4.48-10-10-10S2 6.48 2 12c0 4.99 3.66 9.13 8.44 9.88v-6.99H7.9v-2.89h2.54V9.8c0-2.5 1.49-3.89 3.78-3.89 1.09 0 2.24.2 2.24.2v2.46h-1.26c-1.24 0-1.63.77-1.63 1.56v1.88h2.78l-.44 2.89h-2.34v6.99C18.34 21.13 22 16.99 22 12z" />
@@ -213,8 +230,19 @@ export default function SharePostModal({
 
                     <button
                         type="button"
+                        onClick={handleShareMessenger}
+                        className="flex flex-col items-center gap-1.5 rounded-xl border border-indigo-500/25 bg-indigo-500/10 px-2 py-3 text-[11px] font-semibold text-indigo-700 transition-colors hover:bg-indigo-500/20 dark:text-indigo-400 cursor-pointer"
+                    >
+                        <svg className="h-5 w-5" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.14 2 11.24c0 2.9 1.44 5.49 3.69 7.18V22l3.37-1.85c.9.25 1.86.38 2.94.38 5.52 0 10-4.14 10-9.24S17.52 2 12 2zm1.07 12.44l-2.55-2.72-4.98 2.72 5.48-5.82 2.61 2.72 4.92-2.72-5.48 5.82z" />
+                        </svg>
+                        <span>Messenger</span>
+                    </button>
+
+                    <button
+                        type="button"
                         onClick={handleCopyLink}
-                        className={`flex flex-col items-center gap-1.5 rounded-xl border px-3 py-3 text-xs font-semibold transition-colors cursor-pointer ${
+                        className={`flex flex-col items-center gap-1.5 rounded-xl border px-2 py-3 text-[11px] font-semibold transition-colors cursor-pointer ${
                             darkMode
                                 ? "border-[#4b3831] bg-[#2e231f] text-[#f4eae4] hover:bg-[#3a2d28]"
                                 : "border-[#eadbd2] bg-[#faf3ee] text-[#3f302b] hover:bg-[#f2e5dd]"

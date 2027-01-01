@@ -3,8 +3,9 @@ import Comment from "@/src/database/modals/comment.schema";
 import Friendship from "@/src/database/modals/friendship.schema";
 import Notification from "@/src/database/modals/notification.schema";
 import Post from "@/src/database/modals/post.schema";
-import "@/src/database/modals/user.schema";
+import User from "@/src/database/modals/user.schema";
 import { getLoggedUser } from "@/src/lib/auth";
+import { sendPushToUser } from "@/src/lib/push";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
@@ -135,6 +136,10 @@ export async function POST(request: Request, { params }: RouteContext) {
 
         try {
             const actorId = String(loggedUser.userId);
+            const actorDoc = await User.findById(actorId)
+                .select("username")
+                .lean<{ username?: string }>();
+            const actorName = actorDoc?.username || "Someone";
             if (parentCommentId && parentAuthorId && parentAuthorId !== actorId) {
                 await Notification.create({
                     recipient: parentAuthorId,
@@ -143,6 +148,11 @@ export async function POST(request: Request, { params }: RouteContext) {
                     comment: createdComment._id,
                     type: "comment_reply",
                     isRead: false,
+                });
+                void sendPushToUser(parentAuthorId, {
+                    title: "Batchit",
+                    body: `${actorName} replied to your comment`,
+                    data: { type: "comment_reply", postId: id },
                 });
             } else if (
                 postDoc.author &&
@@ -155,6 +165,11 @@ export async function POST(request: Request, { params }: RouteContext) {
                     comment: createdComment._id,
                     type: "post_comment",
                     isRead: false,
+                });
+                void sendPushToUser(postDoc.author.toString(), {
+                    title: "Batchit",
+                    body: `${actorName} commented on your post`,
+                    data: { type: "post_comment", postId: id },
                 });
             }
         } catch (notifyError) {

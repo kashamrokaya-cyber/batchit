@@ -1,7 +1,9 @@
 import mongoConnect from "@/src/database/conntection";
 import Notification from "@/src/database/modals/notification.schema";
 import Post from "@/src/database/modals/post.schema";
+import User from "@/src/database/modals/user.schema";
 import { getLoggedUser } from "@/src/lib/auth";
+import { sendPushToUser } from "@/src/lib/push";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
@@ -66,6 +68,14 @@ export async function POST(_request: Request, { params }: RouteContext) {
                     post: existingPost._id,
                     type: "post_like",
                     isRead: false,
+                });
+                const actorDoc = await User.findById(userId)
+                    .select("username")
+                    .lean<{ username?: string }>();
+                void sendPushToUser(existingPost.author.toString(), {
+                    title: "Batchit",
+                    body: `${actorDoc?.username || "Someone"} liked your post`,
+                    data: { type: "post_like", postId: id },
                 });
             } catch (notifyError) {
                 console.error("Could not create post like notification:", notifyError);

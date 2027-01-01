@@ -42,6 +42,10 @@ const userSchema = new Schema({
         type: Date,
         default: null,
     },
+    expoPushTokens: {
+        type: [String],
+        default: [],
+    },
 
 })
 const User = mongoose.models.User || mongoose.model("User", userSchema)

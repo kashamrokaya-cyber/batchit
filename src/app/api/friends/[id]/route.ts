@@ -1,7 +1,9 @@
 import mongoConnect from "@/src/database/conntection";
 import Friendship from "@/src/database/modals/friendship.schema";
 import Notification from "@/src/database/modals/notification.schema";
+import User from "@/src/database/modals/user.schema";
 import { getLoggedUser } from "@/src/lib/auth";
+import { sendPushToUser } from "@/src/lib/push";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
@@ -66,6 +68,14 @@ export async function PATCH(_request: Request, { params }: RouteContext) {
                 actor: String(loggedUser.userId),
                 type: "friend_accepted",
                 isRead: false,
+            });
+            const actorDoc = await User.findById(loggedUser.userId)
+                .select("username")
+                .lean<{ username?: string }>();
+            void sendPushToUser(friendship.requester.toString(), {
+                title: "Friend request accepted",
+                body: `${actorDoc?.username || "Someone"} accepted your friend request`,
+                data: { type: "friend_accepted", userId: String(loggedUser.userId) },
             });
         } catch (notifyError) {
             console.error("Could not create friend accepted notification:", notifyError);

@@ -3,6 +3,7 @@ import Friendship from "@/src/database/modals/friendship.schema";
 import Notification from "@/src/database/modals/notification.schema";
 import User from "@/src/database/modals/user.schema";
 import { getLoggedUser } from "@/src/lib/auth";
+import { sendPushToUser } from "@/src/lib/push";
 import mongoose from "mongoose";
 import { NextResponse } from "next/server";
 
@@ -72,6 +73,14 @@ export async function POST(request: Request) {
                 actor: String(loggedUser.userId),
                 type: "friend_request",
                 isRead: false,
+            });
+            const actorDoc = await User.findById(loggedUser.userId)
+                .select("username")
+                .lean<{ username?: string }>();
+            void sendPushToUser(recipientId, {
+                title: "New friend request",
+                body: `${actorDoc?.username || "Someone"} sent you a friend request`,
+                data: { type: "friend_request", userId: String(loggedUser.userId) },
             });
         } catch (notifyError) {
             console.error("Could not create friend request notification:", notifyError);
