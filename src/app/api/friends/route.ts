@@ -82,7 +82,6 @@ export async function GET() {
             isDeactivated: { $ne: true },
         })
             .select("username email profileImage neighborhood")
-            .limit(8)
             .lean<PopulatedUser[]>();
 
         return NextResponse.json({

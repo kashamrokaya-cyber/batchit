@@ -67,28 +67,6 @@ export default function FriendsPanel({
 
     const mutedText = darkMode ? "text-[#b6a096]" : "text-[#7b665e]";
 
-    const sendRequest = async (recipientId: string) => {
-        setBusyId(recipientId);
-        try {
-            const response = await fetch("/api/friends/request", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ recipientId }),
-            });
-            const result = await response.json();
-            if (!response.ok) {
-                toast.error(result.message || "Could not send request");
-                return;
-            }
-            toast.success("Friend request sent");
-            await onRefresh();
-        } catch {
-            toast.error("Could not send request. Please try again.");
-        } finally {
-            setBusyId(null);
-        }
-    };
-
     const acceptRequest = async (friendshipId: string) => {
         setBusyId(friendshipId);
         try {
@@ -132,7 +110,6 @@ export default function FriendsPanel({
     const friends = data?.friends ?? [];
     const incoming = data?.incomingRequests ?? [];
     const outgoing = data?.outgoingRequests ?? [];
-    const suggestions = data?.suggestions ?? [];
 
     return (
         <div
@@ -291,51 +268,6 @@ export default function FriendsPanel({
                                     }`}
                                 >
                                     Cancel
-                                </button>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            ) : null}
-
-            {/* Discover neighbors (suggestions) */}
-            {mode === "dashboard" && suggestions.length > 0 ? (
-                <div>
-                    <h3 className="text-[12px] font-semibold uppercase tracking-wide text-[#8b756d]">
-                        Active neighbors
-                    </h3>
-                    <ul className="mt-3 space-y-3">
-                        {suggestions.map((user) => (
-                            <li
-                                key={user._id}
-                                className="flex items-center justify-between gap-2"
-                            >
-                                <Link href={`/users/${user._id}`} className="flex min-w-0 items-center gap-2.5 group">
-                                    <img
-                                        src={getSafeAvatarSrc(user.profileImage)}
-                                        onError={(e) => {
-                                            e.currentTarget.onerror = null;
-                                            e.currentTarget.src = "/Avatar.svg";
-                                        }}
-                                        alt={`${user.username} avatar`}
-                                        className="h-9 w-9 shrink-0 rounded-full object-cover bg-[#efe2db] transition-opacity group-hover:opacity-90"
-                                    />
-                                    <div className="min-w-0">
-                                        <p className="truncate text-[13px] font-semibold leading-tight group-hover:underline">
-                                            {user.username}
-                                        </p>
-                                        <p className={`truncate text-[11px] ${mutedText}`}>
-                                            {user.neighborhood || getHandle(user)}
-                                        </p>
-                                    </div>
-                                </Link>
-                                <button
-                                    type="button"
-                                    disabled={busyId === user._id}
-                                    onClick={() => sendRequest(user._id)}
-                                    className="shrink-0 rounded-full bg-[#8f2d14] px-3 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-[#762410] disabled:opacity-50 cursor-pointer"
-                                >
-                                    Add
                                 </button>
                             </li>
                         ))}

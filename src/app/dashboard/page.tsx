@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { getSocket } from "@/src/lib/socket";
 import FriendsPanel, { type FriendsData } from "./components/FriendsPanel";
 import MessagesIcon from "./components/MessagesIcon";
@@ -93,7 +93,6 @@ const DashboardPage = () => {
     const [isLoadingPosts, setIsLoadingPosts] = useState(true);
     const [friendsData, setFriendsData] = useState<FriendsData | null>(null);
     const [isLoadingFriends, setIsLoadingFriends] = useState(true);
-    const [onlineUserIds, setOnlineUserIds] = useState<Set<string>>(new Set());
     const [darkMode, setDarkMode] = useState(false);
 
     useEffect(() => {
@@ -102,32 +101,16 @@ const DashboardPage = () => {
         const socket = getSocket();
         socket.emit("user:online", profile._id);
 
-        const handleOnlineUsers = (ids: string[]) => {
-            setOnlineUserIds(new Set(ids.map((id) => String(id))));
-        };
-
         const handleConnect = () => {
             socket.emit("user:online", profile._id);
         };
 
-        socket.on("users:online", handleOnlineUsers);
         socket.on("connect", handleConnect);
 
         return () => {
-            socket.off("users:online", handleOnlineUsers);
             socket.off("connect", handleConnect);
         };
     }, [profile?._id]);
-
-    const onlineFriends = useMemo(() => {
-        const myId = profile?._id ? String(profile._id) : "";
-        const list = friendsData?.friends ?? [];
-        return list.filter(
-            (entry) =>
-                String(entry.user._id) !== myId &&
-                onlineUserIds.has(String(entry.user._id))
-        );
-    }, [friendsData?.friends, onlineUserIds, profile?._id]);
 
     useEffect(() => {
         if (isLoadingPosts || posts.length === 0 || typeof window === "undefined") return;
@@ -309,29 +292,7 @@ const DashboardPage = () => {
                 </aside>
 
                 {/* Center Feed Column */}
-                <section className="min-w-0 space-y-5">
-                    {/* Feed Heading */}
-                    <div className="flex items-baseline justify-between px-0.5">
-                        <h1 className="font-serif text-[28px] font-semibold leading-tight tracking-tight">
-                            Neighborhood board
-                        </h1>
-                        <span
-                            title={
-                                onlineFriends.length > 0
-                                    ? `Online friends: ${onlineFriends.map((f) => f.user.username).join(", ")}`
-                                    : "No friends online right now"
-                            }
-                            className={`inline-flex items-center gap-1.5 text-xs font-medium ${mutedText}`}
-                        >
-                            <span
-                                className={`h-2 w-2 rounded-full ${
-                                    onlineFriends.length > 0 ? "bg-emerald-500" : "bg-[#b9aaa3]"
-                                }`}
-                            />
-                            {onlineFriends.length} online
-                        </span>
-                    </div>
-
+                <section className="min-w-0 space-y-3">
                     {/* Post trigger card (links to dedicated /posts/new page) */}
                     <div
                         className={`rounded-2xl border p-5 shadow-[0_2px_12px_rgba(48,29,21,0.03)] ${cardClass}`}
@@ -391,6 +352,36 @@ const DashboardPage = () => {
                             </Link>
                         </div>
                     </div>
+
+                    {/* Horizontal non-friends strip */}
+                    {!isLoadingFriends && (friendsData?.suggestions?.length ?? 0) > 0 ? (
+                        <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+                            {friendsData!.suggestions.map((user) => (
+                                <Link
+                                    key={user._id}
+                                    href={`/users/${user._id}`}
+                                    className={`flex shrink-0 items-center gap-2 rounded-lg border px-2.5 py-1.5 shadow-[0_1px_4px_rgba(48,29,21,0.03)] transition-colors ${
+                                        darkMode
+                                            ? "border-[#3a2f2b] bg-[#241c19] text-[#f4eae4] hover:border-[#8f2d14] hover:bg-[#2d2320]"
+                                            : "border-[#efe2db] bg-white text-[#2b201c] hover:border-[#d5b5a7] hover:bg-[#fdf5f0]"
+                                    }`}
+                                >
+                                    <img
+                                        src={getSafeAvatarSrc(user.profileImage)}
+                                        onError={(e) => {
+                                            e.currentTarget.onerror = null;
+                                            e.currentTarget.src = "/Avatar.svg";
+                                        }}
+                                        alt={user.username}
+                                        className="h-7 w-7 shrink-0 rounded-full bg-[#efe2db] object-cover"
+                                    />
+                                    <span className="max-w-[110px] truncate text-xs font-semibold">
+                                        {user.username}
+                                    </span>
+                                </Link>
+                            ))}
+                        </div>
+                    ) : null}
 
                     {/* Posts Feed */}
                     {isLoadingPosts ? (

@@ -5,6 +5,7 @@ import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
 import LinkifiedText from "./LinkifiedText";
 import LinkPreviewCard from "./LinkPreviewCard";
+import SharePostModal from "./SharePostModal";
 
 export type PostAuthor = {
     _id: string;
@@ -137,6 +138,8 @@ export default function PostCard({
     const initialLikes = post.likes ?? [];
     const [likes, setLikes] = useState<string[]>(initialLikes);
     const [isLiking, setIsLiking] = useState(false);
+    const [sharedBy, setSharedBy] = useState<string[]>(post.sharedBy ?? []);
+    const [shareModalOpen, setShareModalOpen] = useState(false);
 
     const [visibility, setVisibility] = useState<"public" | "private">(
         post.visibility === "private" ? "private" : "public"
@@ -160,6 +163,10 @@ export default function PostCard({
     useEffect(() => {
         setLikes(post.likes ?? []);
     }, [post.likes]);
+
+    useEffect(() => {
+        setSharedBy(post.sharedBy ?? []);
+    }, [post.sharedBy]);
 
     useEffect(() => {
         setVisibility(post.visibility === "private" ? "private" : "public");
@@ -658,7 +665,19 @@ export default function PostCard({
                     </svg>
                     <span>{commentsCount}</span>
                 </button>
-                <span className="inline-flex items-center gap-1.5">
+                <button
+                    type="button"
+                    onClick={() => setShareModalOpen(true)}
+                    aria-label="Share post"
+                    title="Share"
+                    className={`inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                        shareModalOpen
+                            ? "text-[#8f2d14]"
+                            : darkMode
+                              ? "hover:text-[#f4a58d]"
+                              : "hover:text-[#8f2d14]"
+                    }`}
+                >
                     <svg className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
                         <circle cx="18" cy="5" r="2.5" />
                         <circle cx="6" cy="12" r="2.5" />
@@ -666,9 +685,20 @@ export default function PostCard({
                         <line x1="8.2" y1="10.8" x2="15.8" y2="6.2" />
                         <line x1="8.2" y1="13.2" x2="15.8" y2="17.8" />
                     </svg>
-                    {post.sharedBy?.length ?? 0}
-                </span>
+                    <span>{sharedBy.length}</span>
+                </button>
             </div>
+
+            {shareModalOpen ? (
+                <SharePostModal
+                    postId={post._id}
+                    postTitle={post.title}
+                    postContent={post.content}
+                    darkMode={darkMode}
+                    onClose={() => setShareModalOpen(false)}
+                    onShared={(_count, updatedSharedBy) => setSharedBy(updatedSharedBy)}
+                />
+            ) : null}
 
             {/* Expandable Comments Section */}
             {commentsOpen ? (
