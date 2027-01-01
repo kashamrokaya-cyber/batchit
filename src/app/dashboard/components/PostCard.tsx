@@ -3,6 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { toast } from "react-toastify";
+import LinkifiedText from "./LinkifiedText";
+import LinkPreviewCard from "./LinkPreviewCard";
 
 export type PostAuthor = {
     _id: string;
@@ -574,14 +576,14 @@ export default function PostCard({
 
             {post.title ? (
                 <h2 className="mt-4 font-serif text-[23px] font-semibold leading-snug tracking-tight">
-                    {post.title}
+                    <LinkifiedText text={post.title} />
                 </h2>
             ) : null}
 
             <p
                 className={`${post.title ? "mt-2" : "mt-4"} whitespace-pre-wrap text-[14px] leading-relaxed ${mutedText}`}
             >
-                {post.content}
+                <LinkifiedText text={post.content} />
             </p>
 
             {post.image ? (
@@ -601,7 +603,12 @@ export default function PostCard({
                         />
                     )}
                 </div>
-            ) : null}
+            ) : (
+                <LinkPreviewCard
+                    text={`${post.title || ""} ${post.content || ""}`}
+                    darkMode={darkMode}
+                />
+            )}
 
             <div className={`mt-4 flex items-center gap-5 text-xs font-medium ${mutedText}`}>
                 <button

@@ -371,7 +371,7 @@ export default function MessagesPage() {
 
     // Scroll to bottom when messages change
     useEffect(() => {
-        messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+        messagesEndRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }, [messages, groupMessages, typingUserIds, groupTypingUsers]);
 
     const cleanupCall = useCallback(() => {
@@ -1479,7 +1479,7 @@ export default function MessagesPage() {
                     </div>
 
                     <div
-                        className={`flex h-[calc(100dvh-68px)] flex-col overflow-hidden border-t shadow-[0_2px_16px_rgba(48,29,21,0.04)] md:grid md:h-auto md:min-h-[560px] md:grid-cols-[290px_minmax(0,1fr)] md:rounded-3xl md:border ${cardClass}`}
+                        className={`flex h-[calc(100dvh-68px)] flex-col overflow-hidden border-t shadow-[0_2px_16px_rgba(48,29,21,0.04)] md:grid md:h-[calc(100dvh-215px)] md:min-h-[520px] md:grid-cols-[290px_minmax(0,1fr)] md:rounded-3xl md:border ${cardClass}`}
                     >
                         {/* Mobile top bar: back arrow + horizontal avatars & groups strip */}
                         <div
@@ -1598,7 +1598,7 @@ export default function MessagesPage() {
 
                         {/* Threads List (desktop only) */}
                         <div
-                            className={`hidden flex-col border-b md:flex md:border-b-0 md:border-r ${
+                            className={`hidden min-h-0 flex-col overflow-hidden border-b md:flex md:border-b-0 md:border-r ${
                                 darkMode ? "border-[#3a2f2b]" : "border-[#f0e3dc]"
                             }`}
                         >
@@ -1799,12 +1799,12 @@ export default function MessagesPage() {
                         </div>
 
                         {/* Active Chat Pane */}
-                        <div className="flex min-h-0 flex-1 flex-col md:min-h-[520px]">
+                        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
                             {selectedGroup ? (
                                 <>
                                     {/* Group Header */}
                                     <div
-                                        className={`flex items-center justify-between gap-3 border-b px-5 py-3.5 ${
+                                        className={`flex shrink-0 items-center justify-between gap-3 border-b px-5 py-3.5 ${
                                             darkMode ? "border-[#3a2f2b]" : "border-[#f0e3dc]"
                                         }`}
                                     >
@@ -1883,7 +1883,7 @@ export default function MessagesPage() {
 
                                     {/* Group Messages */}
                                     <div
-                                        className={`flex-1 space-y-3 overflow-y-auto p-5 ${
+                                        className={`min-h-0 flex-1 space-y-3 overflow-y-auto p-5 ${
                                             darkMode ? "bg-[#1e1714]" : "bg-[#fcf8f5]"
                                         }`}
                                     >
@@ -2030,7 +2030,7 @@ export default function MessagesPage() {
                                     {/* Group Composer */}
                                     <form
                                         onSubmit={handleSendMessage}
-                                        className={`flex items-center gap-2.5 border-t px-4 py-3 ${
+                                        className={`flex shrink-0 items-center gap-2.5 border-t px-4 py-3 ${
                                             darkMode ? "border-[#3a2f2b]" : "border-[#f0e3dc]"
                                         }`}
                                     >
@@ -2075,7 +2075,7 @@ export default function MessagesPage() {
                                 <>
                                     {/* Chat Header */}
                                     <div
-                                        className={`flex items-center justify-between gap-3 border-b px-5 py-3.5 ${
+                                        className={`flex shrink-0 items-center justify-between gap-3 border-b px-5 py-3.5 ${
                                             darkMode ? "border-[#3a2f2b]" : "border-[#f0e3dc]"
                                         }`}
                                     >
@@ -2165,7 +2165,7 @@ export default function MessagesPage() {
 
                                     {/* Messages Stream */}
                                     <div
-                                        className={`flex-1 space-y-3 overflow-y-auto p-5 ${
+                                        className={`min-h-0 flex-1 space-y-3 overflow-y-auto p-5 ${
                                             darkMode ? "bg-[#1e1714]" : "bg-[#fcf8f5]"
                                         }`}
                                     >
@@ -2363,7 +2363,7 @@ export default function MessagesPage() {
                                     {/* Message Composer */}
                                     <form
                                         onSubmit={handleSendMessage}
-                                        className={`flex items-center gap-2.5 border-t px-4 py-3 ${
+                                        className={`flex shrink-0 items-center gap-2.5 border-t px-4 py-3 ${
                                             darkMode ? "border-[#3a2f2b]" : "border-[#f0e3dc]"
                                         }`}
                                     >
